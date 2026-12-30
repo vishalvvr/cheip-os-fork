@@ -1,0 +1,48 @@
+name: Cheip bootloader (Redmi 5A / riva)
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["lk/cheip-sd.patch", ".github/workflows/lk2nd-riva.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  lk2nd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LK2ND_REPO: https://github.com/Mainline4Lumia/lk2nd
+      LK2ND_COMMIT: 8b46487c4c76776c4f2f61468d44a74c69e6b9ea
+      DEVICE_DTB: msm8917-xiaomi-riva
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-arm-none-eabi device-tree-compiler
+
+      - name: Get lk2nd and apply the Cheip patch
+        run: |
+          git clone "$LK2ND_REPO" lk2nd
+          cd lk2nd
+          git checkout "$LK2ND_COMMIT"
+          git apply ../lk/cheip-sd.patch
+
+      - name: Build lk2nd-msm8952 for xiaomi-riva
+        run: |
+          cd lk2nd
+          make TOOLCHAIN_PREFIX=arm-none-eabi- lk2nd-msm8952 \
+            LK2ND_DTB_HINT="$DEVICE_DTB" \
+            LK2ND_RAMOOPS_DEFAULT="1" \
+            -j"$(nproc)"
+          test -s build-lk2nd-msm8952/lk2nd.img
+          cp build-lk2nd-msm8952/lk2nd.img ../lk2nd-xiaomi-riva.img
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lk2nd-xiaomi-riva
+          path: lk2nd-xiaomi-riva.img
+          if-no-files-found: error
