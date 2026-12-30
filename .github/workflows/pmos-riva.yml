@@ -1,0 +1,63 @@
+name: postmarketOS boot image (Redmi 5A / riva)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PMDEV: qcom-msm89x7
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pmbootstrap
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git openssl python3 kpartx xz-utils qemu-user-static
+          git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git "$HOME/pmbootstrap"
+          python3 tools/patch_pmbootstrap.py "$HOME/pmbootstrap"
+          mkdir -p "$HOME/.local/bin"
+          ln -s "$HOME/pmbootstrap/pmbootstrap.py" "$HOME/.local/bin/pmbootstrap"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          sudo modprobe loop || true
+          yes "" | pmbootstrap init || true
+          pmbootstrap config user user
+          pmbootstrap config hostname pmos-riva
+          pmbootstrap config device "$PMDEV"
+          pmbootstrap config ui console
+          echo "WORK=$(pmbootstrap config work)" >> "$GITHUB_ENV"
+
+      - name: Signing key
+        run: |
+          mkdir -p "$WORK/config_abuild" "$WORK/config_apk_keys"
+          openssl genrsa -out "$WORK/config_abuild/cheip-os.rsa" 2048
+          openssl rsa -in "$WORK/config_abuild/cheip-os.rsa" -pubout -out keys/cheip-os.rsa.pub
+          cp keys/cheip-os.rsa.pub "$WORK/config_abuild/cheip-os.rsa.pub"
+          cp keys/cheip-os.rsa.pub "$WORK/config_apk_keys/cheip-os.rsa.pub"
+          echo 'PACKAGER_PRIVKEY="/home/pmos/.abuild/cheip-os.rsa"' > "$WORK/config_abuild/abuild.conf"
+          chmod 600 "$WORK/config_abuild/cheip-os.rsa"
+          sudo chown -R 12345:12345 "$WORK/config_abuild"
+
+      - name: Build boot and root images
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          pmbootstrap -y install --zap --password 147147 || { tail -n 150 "$WORK/log.txt"; exit 1; }
+          mkdir -p out
+          pmbootstrap export "$PWD/out"
+          cp -L "$out/$PMDEV-boot.img" "$PWD/pmos-riva-boot.img"
+          cp -L "$out/$PMDEV-root.img" "$PWD/pmos-riva-root.img"
+          ls -lh pmos-riva-boot.img pmos-riva-root.img
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pmos-riva
+          path: |
+            pmos-riva-boot.img
+            pmos-riva-root.img
+          if-no-files-found: error
