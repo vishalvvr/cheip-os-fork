@@ -87,3 +87,10 @@ jobs:
             pmos-riva-boot.img
             pmos-riva-root.img
           if-no-files-found: error
+
+      - name: Publish images
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view pmos-riva >/dev/null 2>&1 || gh release create pmos-riva --prerelease --target main --title "postmarketOS images for Redmi 5A (riva)" --notes "Testing boot and root images for qcom-msm89x7."
+          gh release upload pmos-riva pmos-riva-boot.img pmos-riva-root.img --clobber
