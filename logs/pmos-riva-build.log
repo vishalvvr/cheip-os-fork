@@ -1,0 +1,56 @@
+[06:25:17] [94mNOTE:[0m Timeout enabled, commands will be killed after 900 seconds of not writing any output. Reason: running in CI based on autodetection (environment variable 'CI' set)[0m
+[06:25:17] Unregister qemu binfmt (arm)[0m
+[06:25:17] Unregister qemu binfmt (s390x)[0m
+[06:25:17] Unregister qemu binfmt (riscv64)[0m
+[06:25:17] Unregister qemu binfmt (loongarch64)[0m
+[06:25:17] Unregister qemu binfmt (aarch64)[0m
+[06:25:17] Unregister qemu binfmt (ppc64le)[0m
+[06:25:17] [92m*** (1/4) PREPARE NATIVE CHROOT ***[0m
+[06:25:18] Update package index for x86_64 (5 file(s))[0m
+[06:25:19] Download http://cdn.alpinelinux.org/edge/main/x86_64/apk-tools-static-3.0.15-r1.apk[0m
+[06:25:19] (native) Creating chroot[0m
+[06:25:22] (native) install cryptsetup util-linux parted[0m
+[06:25:22] [92m*** (2/4) CREATE DEVICE ROOTFS ("qcom-msm89x7") ***[0m
+[06:25:23] (native) install qemu-aarch64[0m
+[06:25:24] Register qemu binfmt (aarch64)[0m
+[06:25:24] (rootfs_qcom-msm89x7) Creating chroot[0m
+[06:25:24] Update package index for aarch64 (5 file(s))[0m
+[06:25:30] (rootfs_qcom-msm89x7) install postmarketos-base-systemd[0m
+[06:26:53] (rootfs_qcom-msm89x7) install postmarketos-base device-qcom-msm89x7 postmarketos-ui-console postmarketos-base-ui-audio-backend-pipewire postmarketos-base-ui-wifi-wpa_supplicant postmarketos-base-nofde font-droid lang font-droid-nonlatin sudo-rs font-twemoji[0m
+[06:27:22] (rootfs_qcom-msm89x7) install postmarketos-mkinitfs[0m
+[06:27:23] (rootfs_qcom-msm89x7) mkinitfs[0m
+[06:27:45]  [92m*** SET LOGIN PASSWORD FOR: 'user' ***[0m
+[06:27:46] [92m*** (3/4) PREPARE INSTALL BLOCKDEVICE ***[0m
+[06:27:46] (native) create qcom-msm89x7-boot.img (512M)[0m
+[06:27:46] (native) create qcom-msm89x7-root.img (821M)[0m
+[06:27:46] (native) mount /dev/installp1 (qcom-msm89x7-boot.img)[0m
+[06:27:46] (native) mount /dev/installp2 (qcom-msm89x7-root.img)[0m
+[06:27:46] (native) install e2fsprogs[0m
+[06:27:47] (native) format /dev/installp2 (pmOS_root, ext4)[0m
+[06:27:47] (native) mount /dev/installp2 to /mnt/install[0m
+[06:27:47] (native) install e2fsprogs[0m
+[06:27:47] (native) format /dev/installp1 (pmOS_boot, ext2)[0m
+[06:27:48] (native) create /etc/fstab[0m
+[06:27:48] (rootfs_qcom-msm89x7) mkinitfs[0m
+[06:28:12] [92m*** (4/4) FILL INSTALL BLOCKDEVICE ***[0m
+[06:28:12] (native) copy rootfs_qcom-msm89x7 to /mnt/install/[0m
+[06:28:16] [0m
+[06:28:16] [92m*** FLASHING INFORMATION ***[0m
+[06:28:16] Run the following to flash your installation to the target device:[0m
+[06:28:16] * pmbootstrap flasher flash_kernel[0m
+[06:28:16]   Flashes the kernel + initramfs to your device:[0m
+[06:28:16]   /home/runner/.local/var/pmbootstrap/chroot_rootfs_qcom-msm89x7/boot[0m
+[06:28:16]   ([94mNOTE:[0m fastboot also supports booting the kernel/initramfs directly without flashing. Use 'pmbootstrap flasher boot' to do that.)[0m
+[06:28:16] * Your device supports and may even require flashing lk2nd. You should flash it before flashing anything else. Use 'pmbootstrap flasher flash_lk2nd' to do that.[0m
+[06:28:16] * If the above steps do not work, you can also create symlinks to the generated files with 'pmbootstrap export' and flash outside of pmbootstrap.[0m
+[06:28:16] [0m
+[06:28:16] [92m*** SSH DAEMON INFORMATION ***[0m
+[06:28:16] SSH daemon is enabled (disable with --no-sshd).[0m
+[06:28:16] Login as 'user' with the password given during installation.[0m
+[06:28:16] [0m
+[06:28:16] [92m*** FIREWALL INFORMATION ***[0m
+[06:28:16] Firewall is enabled, but may not work (couldn't determine if kernel supports nftables).[0m
+[06:28:16] For more information: https://nura.eco/firewall[0m
+[06:28:16] [0m
+[06:28:16] [94mNOTE:[0m chroot is still active (use 'pmbootstrap shutdown' as necessary)[0m
+[06:28:16] [92mDONE![0m[0m
