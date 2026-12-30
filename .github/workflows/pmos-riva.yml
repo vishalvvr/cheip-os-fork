@@ -51,16 +51,19 @@ jobs:
         run: |
           set -o pipefail
           export PATH="$HOME/.local/bin:$PATH"
-          pmbootstrap -y install --split --zap --password 147147 2>&1 | tee /tmp/build.log || {
+          (
+            pmbootstrap -y install --split --zap --password 147147 &&
+            mkdir -p out &&
+            pmbootstrap export "$PWD/out" &&
+            ls -la "$PWD/out" &&
+            cp -L "$PWD/out/$PMDEV-boot.img" "$PWD/pmos-riva-boot.img" &&
+            cp -L "$PWD/out/$PMDEV-root.img" "$PWD/pmos-riva-root.img" &&
+            ls -lh pmos-riva-boot.img pmos-riva-root.img
+          ) 2>&1 | tee /tmp/build.log || {
             tail -n 120 "$WORK/log.txt" >> /tmp/build.log
             { echo '```'; tail -n 120 /tmp/build.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
-          mkdir -p out
-          pmbootstrap export "$PWD/out"
-          cp -L "$out/$PMDEV-boot.img" "$PWD/pmos-riva-boot.img"
-          cp -L "$out/$PMDEV-root.img" "$PWD/pmos-riva-root.img"
-          ls -lh pmos-riva-boot.img pmos-riva-root.img
 
       - name: Publish debug log on failure
         if: failure()
